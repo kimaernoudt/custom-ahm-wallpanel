@@ -26,8 +26,17 @@ LED_D  = 2.4;       // LED window
 RING_POCKET_D = 38.5;   // pocket on the back for the LED ring PCB
 RING_POCKET_T = 1.2;
 ENGRAVE = 0.6;      // label depth
-// panel PCB version: PCB hangs on the encoder nuts, its front 6.5 mm behind the faceplate
+// panel PCB version: the EC11E1834403 bushing has no thread, so the PCB is clamped instead of hanging on nuts:
+// the encoder bodies press against the faceplate back, ledges in the back box hold the PCB from behind.
 PCB_GAP  = 6.5;     // PCB front to faceplate back (EC11E body height)
+PCB_T    = 1.6;
+PCB_IN   = 4;       // PCB edge inset from the box outline (162 x 82 mm board)
+LEDGE    = 2.8;     // how far a ledge reaches under the PCB edge
+LEDGE_PLAY = 0.3;   // ledge top this much below the PCB back, so the faceplate screws pull everything tight
+// ledges on the long edges; on the bottom edge they stay clear of J1 (x 36-62) and J2 (x 118-132)
+LEDGES_TOP = [30, 70, 100, 140];   // x positions on the top wall
+LEDGES_BOT = [25, 80, 105, 150];   // x positions on the bottom wall
+LEDGE_L  = 10;
 BAFFLE_D = 4.2;     // light tube round each ring LED window, stops bleed between LEDs
 CAP_D = 12;         // translucent cap on a 6x6 mm, 5 mm tact switch
 CAP_FLANGE_D = 15;
@@ -127,6 +136,19 @@ module keyhole() {
     }
 }
 
+// ledges that carry the panel PCB from behind, with a 45 degree gusset so they print without support
+LEDGE_TOP_Z = D - PCB_GAP - PCB_T - LEDGE_PLAY;
+module ledge(x, wall_y, dir) {   // dir +1 = ledge grows towards +y (bottom wall), -1 = towards -y (top wall)
+    w = LEDGE + (PCB_IN - WALL);   // from the inner wall to LEDGE past the PCB edge
+    translate([x - LEDGE_L / 2, wall_y, 0]) mirror([0, dir < 0 ? 1 : 0, 0])
+        rotate([90, 0, 90]) linear_extrude(LEDGE_L)
+            polygon([[0, LEDGE_TOP_Z], [w, LEDGE_TOP_Z], [w, LEDGE_TOP_Z - 1.2], [0, LEDGE_TOP_Z - 1.2 - w]]);
+}
+module pcb_ledges() {
+    for (x = LEDGES_BOT) ledge(x, WALL - 0.01, 1);         // bottom of the panel = model y 0
+    for (x = LEDGES_TOP) ledge(x, H - WALL + 0.01, -1);    // top of the panel
+}
+
 module backbox() {
     difference() {
         union() {
@@ -137,6 +159,7 @@ module backbox() {
             // screw bosses for the faceplate
             for (p = [[CS, CS], [W - CS, CS], [CS, H - CS], [W - CS, H - CS]])
                 translate([p[0], p[1], 0]) cylinder(d = BOSS_D, h = D);
+            if (PCB) pcb_ledges();
         }
         for (p = [[CS, CS], [W - CS, CS], [CS, H - CS], [W - CS, H - CS]])
             translate([p[0], p[1], D - INSERT_L]) cylinder(d = INSERT_D, h = INSERT_L + 1);
@@ -156,7 +179,7 @@ if (part == "faceplate") faceplate();
 else if (part == "labels") labels();
 else if (part == "backbox") backbox();
 else if (part == "buttoncap") buttoncap();
-else if (part == "pcbfit") {   // section through the button row: faceplate, PCB on the encoder nuts, box
+else if (part == "pcbfit") {   // section through the button row: faceplate, PCB clamped between encoder bodies and box ledges
     color("#3a3d42") cut() backbox();
     color("#1c1d20") cut() translate([0, 0, D]) faceplate();
     // PCB 1.6 mm, notched corners for the bosses

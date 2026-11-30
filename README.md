@@ -27,7 +27,7 @@ Or skip the hand wiring: [`pcb/`](pcb/) has a ready-to-order panel PCB (KiCad 7,
 - `faceplate.stl`: print it face-down
 - `backbox.stl`
 - `labels.stl` (optional): white inlay for multi-material printers
-- `faceplate-pcb.stl` + `buttoncap.stl`: the faceplate and translucent button caps for the panel PCB
+- `faceplate-pcb.stl` + `backbox-pcb.stl` + `buttoncap.stl`: the faceplate, the back box with ledges that hold the PCB, and translucent button caps for the panel PCB
 - `ahm-panel.scad`: parametric source. Export a part with `openscad -D 'part="faceplate"' -o faceplate.stl ahm-panel.scad`
 
 The 2D laser-cut file is in `design/faceplate-cut.svg` (1:1 mm, red = cut, blue = engrave).

@@ -10,7 +10,9 @@ MCP23017 sit on it. One 10-wire UEXT cable and one 2-wire 5 V cable go to the Ol
 ## Fit
 
 - Board 162 x 82 mm with 11 mm corner notches, so it clears the back box walls (1.6 mm) and the screw bosses (1 mm).
-- It hangs from the 4 encoder nuts: the PCB front sits 6.5 mm behind the faceplate (the EC11E body height).
+- The EC11E1834403 bushing is smooth (no M7 thread), so there are no nuts: the PCB is clamped between the encoder bodies,
+  which press against the faceplate back, and 8 ledges in the back box (`backbox-pcb.stl`). The PCB front sits 6.5 mm
+  behind the faceplate (the EC11E body height). A strip of thin foam tape on the ledges takes up the 0.3 mm play.
   Nothing on the front is taller than the 5 mm tact switches.
 - Behind the board there are ~27 mm left for the Olimex and the cables (35 mm box).
 - Faceplate for this board: `openscad -D PCB=true -D 'part="faceplate"' 3d/ahm-panel.scad` (`3d/faceplate-pcb.stl`).
