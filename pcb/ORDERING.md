@@ -54,7 +54,7 @@ Parts JLC fits (per board):
 | Ref | Part | LCSC | Alternative if out of stock |
 |---|---|---|---|
 | LED1-53 | Worldsemi WS2812B-V5/W, 5050 | C2874885 (often short: use Pre-order for the rest) | none in stock Nov 2026; C114586 left JLC assembly |
-| ENC1-4 | ALPS EC11E1834403: **smooth, no clicks**, 18 pulses, push switch, flat shaft, M7 bushing | C361165 | none smooth; C255515 (EC11E18244A5) is the same encoder with clicks |
+| ENC1-4 | ALPS EC11E1834403: **smooth, no clicks**, 18 pulses, push switch, 6 mm D shaft, smooth bushing without thread (checked on the delivered boards) | C361165 | none smooth; C255515 (EC11E18244A5) is the same encoder with clicks |
 | SW1-5 | SHOU HAN TS665CJ, 6x6 mm tact, 5 mm high, through-hole | C393938 | C2837515 (Kinghelm KH-6X6X5H-TJ) |
 | U1 | MCP23017-E/SO | C47023 | |
 | U2 | 74AHCT1G125 | C7484 | |
@@ -70,9 +70,8 @@ Conrad.be or Amazon.be, next-day to a few days) rather than AliExpress (2-4 week
 | 2 | 2x5 pin 2.54 mm shrouded box header, straight, through-hole (J1) | Reichelt "WSL 10G" or "2x5 IDC box header 2.54 straight" | €1 |
 | 2 | JST XH 2-pin socket, straight, through-hole (J2), with a pre-crimped XH 2-pin lead to female Dupont | "JST XH 2.54 2 pin kit pre-crimped" (any XH kit has both) | €4 |
 | 8 | Knob for 6 mm flat (D) shaft, about 20 mm diameter | "aluminium knob 6mm D shaft 20mm black" | €12 |
-| 8 | M7 x 0.75 hex nut + washer (in case the encoders arrive without) | "M7x0.75 potentiometer nut" | €2 |
 
-Printed (`3d/`): `faceplate-pcb.stl` and `backbox.stl` x 2, `buttoncap.stl` x 8 in clear/natural PETG, plus the M3
+Printed (`3d/`): `faceplate-pcb.stl` and `backbox-pcb.stl` x 2, `buttoncap.stl` x 8 in clear/natural PETG, plus the M3
 screws, heat-set inserts and wall screws from [PARTS-LIST.md](../PARTS-LIST.md).
 
 ## 3. When the boards arrive
