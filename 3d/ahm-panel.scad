@@ -19,6 +19,9 @@ BX     = [25, 65, 65 + 80 / 3, 65 + 160 / 3, 145];   // final layout (2026-10-22
 BTNS   = ["ON/OFF", "IPAD", "DJ", "EXTRA", "BEL"];
 KY     = 30;        // knob centre from top
 BY     = 68;        // button centre from top
+KNOB_LABELS_ABOVE = true;   // INPUT/TRAP/SAS/TOOG above the encoders (2026-12-01)
+BTN_SQUARE = true;  // square button caps (design/buttons/buttoncap_print.scad)
+BTN_LABELS = false; // names under the buttons (false: names are on the clear caps, 2026-12-01)
 ENC_D  = 7.4;       // EC11 M7 bushing hole (+0.4 print clearance)
 BTN_D  = 12.4;      // 12 mm panel push button (+0.4)
 LED_R  = 15;        // LED radius on a 12-LED WS2812 ring (37 mm OD)
@@ -68,18 +71,19 @@ module rounded(w, h, t, r) {
 
 module label_text(h) {
     for (i = [0:3])
-        translate([KX[i], fy(KY + 25), 0])
+        translate([KX[i], KNOB_LABELS_ABOVE ? fy(KY - 19) : fy(KY + 25), 0])   // above: baseline 11 mm from top, clear of the LED ring
             linear_extrude(h) text(KNOBS[i], size = 4, font = "Inter:style=Bold",
                                    halign = "center", spacing = 1.12);
-    for (i = [0:4]) {
+    if (BTN_LABELS) for (i = [0:4]) {
         translate([BX[i], fy(BY + 11.5), 0])
             linear_extrude(h) text(BTNS[i], size = 3.2, font = "Inter:style=Bold",
                                    halign = "center", spacing = 1.12);
     }
     // white strip between INPUT + ON/OFF and the rest, and a frame round BEL
     translate([45 - 0.3, fy(81), 0]) cube([0.6, 72, h]);
-    translate([BX[4], fy(71), 0]) linear_extrude(h) difference() {
-        square([22, 22], center = true); square([21.2, 21.2], center = true);
+    translate([BX[4], BTN_LABELS ? fy(71) : fy(BY), 0]) linear_extrude(h) difference() {
+        s = BTN_LABELS ? 22 : 20;
+        square([s, s], center = true); square([s - 0.8, s - 0.8], center = true);
     }
 }
 
@@ -106,7 +110,9 @@ module faceplate() {
             // pocket for the LED ring on the back
             if (!PCB) translate([KX[i], fy(KY), -0.01]) cylinder(d = RING_POCKET_D, h = RING_POCKET_T);
         }
-        for (i = [0:4]) translate([BX[i], fy(BY), -1]) cylinder(d = BTN_D, h = T + 2);   // buttons
+        for (i = [0:4]) translate([BX[i], fy(BY), -1])   // buttons: square 12.4 mm holes for the square clear caps (2026-12-01)
+            if (BTN_SQUARE) linear_extrude(T + 2) offset(1.7) square(BTN_D - 3.4, center = true);
+            else cylinder(d = BTN_D, h = T + 2);
         // corner screws, countersunk from the front
         for (p = [[CS, CS], [W - CS, CS], [CS, H - CS], [W - CS, H - CS]])
             translate([p[0], p[1], 0]) {
