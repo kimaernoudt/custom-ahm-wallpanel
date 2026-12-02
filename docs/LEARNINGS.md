@@ -11,7 +11,7 @@ Things we found out the hard way, so nobody has to again.
 - No metering over TCP. Level sensing is only possible through a GPO or a dummy mute.
 
 ## Network
-- **The café has no DHCP.** The firmware has no fallback address, so a panel set to DHCP is unreachable there. Café builds default to a fixed IP, 192.168.100.96.
+- **The café has no DHCP.** Firmware up to v3 had no fallback, so a panel set to DHCP was unreachable there. Café builds default to a fixed IP, 192.168.100.96. From v4 (source only, not yet built or tested): with DHCP ticked, the panel uses the fixed IP from its settings if DHCP gives no address within 10 s.
 - Raising `SETTINGS_VERSION` in `settings.h` makes the panel replace its stored settings with the built-in defaults on the next boot, so you don't need to hold BUT1.
 - After one USB flash, all updates go over the network with `espota.py` (port 3232, password = panel password).
 - On the bench, the panel got 192.168.8.212 from the home router by DHCP. That address means nothing on the café network.

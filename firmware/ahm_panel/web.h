@@ -50,7 +50,7 @@ void handleRoot() {
   h += field("AHM IP address", "ahm", esc(cfg.ahmIp), "maxlength=15");
   h += field("AHM port", "port", String(cfg.ahmPort), "type=number");
   h += "<label><input type=checkbox name=dhcp " + String(cfg.dhcp ? "checked" : "") + "> Panel uses DHCP</label><br>";
-  h += field("Panel IP (no DHCP)", "ip", esc(cfg.ip), "maxlength=15");
+  h += field("Panel IP (fixed, or fallback if DHCP gives no address in 10 s)", "ip", esc(cfg.ip), "maxlength=15");
   h += field("Gateway", "gw", esc(cfg.gateway), "maxlength=15");
   h += field("Subnet", "sn", esc(cfg.subnet), "maxlength=15");
   h += F("</fieldset><fieldset><legend>Knobs, left to right</legend>");

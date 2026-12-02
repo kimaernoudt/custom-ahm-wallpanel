@@ -38,7 +38,7 @@ A wall controller for the Allen & Heath **AHM-16** audio matrix in the café. It
 
 **Web control:** go to **http://192.168.100.96/** and log in with **admin** / **ahmpanel**. Change settings and press *Save and restart*. Status (connection, levels, firmware version) is at **/status**.
 
-**Café network:** there's no DHCP, so the panel has a fixed IP, 192.168.100.96. The AHM is at 192.168.100.91.
+**Café network:** there's no DHCP, so the panel has a fixed IP, 192.168.100.96. The AHM is at 192.168.100.91. From firmware v4 (next update), with DHCP ticked, the panel falls back to that fixed IP after 10 s if no DHCP server answers.
 
 **One-time AHM setting for ON/OFF:** in System Manager, set GPO 1 to follow the mute of the input in ON/OFF's "Input / track" field on the web page (default 16).
 

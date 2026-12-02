@@ -170,7 +170,7 @@ String statusText() {
          (kn.mute == 1 ? "  MUTED" : "") + "\n";
   }
   s += "Uptime:    " + String(millis() / 60000) + " min\n";
-  s += "Firmware:  cafe v3 (" __DATE__ ")\n";
+  s += "Firmware:  cafe v4 (" __DATE__ ")\n";
   return s;
 }
 
@@ -268,7 +268,20 @@ void setup() {
   enableLoopWDT();   // restarts the panel if loop() ever hangs for 5 s
 }
 
+// DHCP fallback: if DHCP gives no address within 10 s, use the fixed IP from the settings
+void dhcpFallback() {
+  static bool done = false;
+  if (done || !cfg.dhcp || ethUp || millis() < 10000) return;
+  done = true;
+  IPAddress ip, gw, sn;
+  if (ip.fromString(cfg.ip) && gw.fromString(cfg.gateway) && sn.fromString(cfg.subnet)) {
+    Serial.printf("No DHCP answer: using fixed IP %s\n", cfg.ip);
+    ETH.config(ip, gw, sn, gw);
+  }
+}
+
 void loop() {
+  dhcpFallback();
   ahm.poll(ethUp);
   web.handleClient();
   if (ethUp) ArduinoOTA.handle();
