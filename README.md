@@ -1,6 +1,6 @@
 # Custom AHM Wallpanel
 
-![Faceplate preview](design/faceplate-preview.png)
+![Faceplate](design/buttons/faceplate-front-square-v7.png)
 
 ## What it is
 A wall controller for the Allen & Heath **AHM-16** audio matrix in the café. It gives the café hands-on control without an iPad:
