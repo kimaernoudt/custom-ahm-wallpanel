@@ -170,6 +170,7 @@ String statusText() {
          (kn.mute == 1 ? "  MUTED" : "") + "\n";
   }
   s += "Uptime:    " + String(millis() / 60000) + " min\n";
+  s += "Firmware:  cafe v3 (" __DATE__ ")\n";
   return s;
 }
 
