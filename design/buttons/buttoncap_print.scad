@@ -7,15 +7,13 @@ CAP_D = 12; FLANGE_D = 15; FLANGE_T = 1;
 STEM  = 6.5 + 3 + 1 - 5 - 1;   // PCB_GAP + faceplate + 1 mm proud - switch - flange = 4.5
 H     = FLANGE_T + STEM;
 INLAY = 0.6;          // letter depth (3 layers at 0.2)
-TXT_W = 9.0;          // max text width on the 12 mm face
 $fn = 96;
-FONT = "Carlito:style=Bold";
-module line1(t){   // one line, every cap uses the same letter scale: EXTRA (widest) fills 9.4 mm
-  W = [["ON",1335],["OFF",1594],["IPAD",1967],["DJ",950],["EXTRA",2703],["BEL",1471]];
-  w = [for (e = W) if (e[0] == t) e[1]][0];
-  resize([9.4 * w / 2703, 0], auto = [false, true]) text(t, size = 3, font = FONT, halign = "center", valign = "center"); }
-module txt(){   // ON/OFF on two lines (cap height ~2.3 mm, 1 mm between lines)
-  if (label == "ON/OFF") { translate([0, 1.65]) line1("ON"); translate([0, -1.65]) line1("OFF"); }
+FONT = "DIN Condensed:style=Bold";   // narrow, even strokes, so 3.4 mm letters fit (Kim 2026-12-03)
+SIZE = 3.46;   // one letter size for every cap: EXTRA (widest) is 9.0 mm wide, letters 3.4 mm high
+module line1(t) offset(delta = 0.06) text(   // +0.06 mm all round: every line >= 0.55 mm, gaps >= 0.4 mm (0.4 nozzle)
+  t, size = SIZE, font = FONT, halign = "center", valign = "center");
+module txt(){   // ON/OFF on two lines, 1 mm between lines
+  if (label == "ON/OFF") { translate([0, 2.2]) line1("ON"); translate([0, -2.2]) line1("OFF"); }
   else line1(label); }
 module sq(s, r, h) linear_extrude(h) offset(r) square(s - 2 * r, center = true);
 module body() {   // square cap (Kim 2026-12-01): 12 mm, r 1.5 corners, 15 mm square flange keys it in the 12.4 mm square hole

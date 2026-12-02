@@ -9,8 +9,8 @@ $fn = 120;
 SHAFT   = 20;     // shaft length from the square encoder body (measured by Kim)
 BUSH    = 5;      // bushing height from the square body (GUESS: measure!)
 BUSH_D  = 7.6;    // pocket for the smooth bushing (7 mm + clearance)
-SHAFT_D = 6.15;   // 6 mm D shaft + print clearance
-FLAT    = 4.6;    // across the flat (4.5 + clearance)
+SHAFT_D = 6.4;    // 6 mm D shaft + print clearance (6.15 was too tight, Kim 2026-12-03)
+FLAT    = 4.8;    // across the flat (4.5 + clearance; 4.6 was too tight)
 FACE_T  = 3;      // faceplate: its back touches the encoder body
 AIR     = 0.4;    // skirt above the faceplate front
 

@@ -14,12 +14,12 @@ T = 3;              // faceplate thickness
 
 // ---- controls (x from left, y from top, like the 2D drawing) ----
 KX     = [25, 65, 105, 145];
-KNOBS  = ["INPUT", "TRAP", "SAS", "TOOG"];
+KNOBS  = ["INPUT", "TRAP", "TOOG", "SAS"];   // order on the panel (Kim 2026-12-02)
 BX     = [25, 65, 65 + 80 / 3, 65 + 160 / 3, 145];   // final layout (2026-10-22): 5 buttons
 BTNS   = ["ON/OFF", "IPAD", "DJ", "EXTRA", "BEL"];
 KY     = 30;        // knob centre from top
 BY     = 68;        // button centre from top
-KNOB_LABELS_ABOVE = true;   // INPUT/TRAP/SAS/TOOG above the encoders (2026-12-01)
+KNOB_LABELS_ABOVE = true;   // INPUT/TRAP/TOOG/SAS above the encoders (2026-12-01)
 BTN_SQUARE = true;  // square button caps (design/buttons/buttoncap_print.scad)
 BTN_LABELS = false; // names under the buttons (false: names are on the clear caps, 2026-12-01)
 ENC_D  = 7.4;       // EC11 M7 bushing hole (+0.4 print clearance)
