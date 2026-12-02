@@ -52,7 +52,7 @@ SCREW_D = 3.4;      // M3 clearance
 CSK_D   = 6.6;      // countersink head
 
 // ---- back box ----
-D      = 35;        // box depth (wall to faceplate)
+D      = PCB ? 28.5 : 35;   // box depth (wall to faceplate). PCB version: minimum depth with the Olimex inside (2026-12-02)
 WALL   = 2.4;
 FLOOR  = 3;         // back wall (against the room wall)
 BOSS_D = 8;
@@ -62,6 +62,21 @@ CABLE_D  = 20;      // Ethernet cable through the wall
 KEY_BIG  = 8.5;     // keyhole head
 KEY_SLOT = 4.2;     // keyhole slot (for ~4 mm wall screws)
 KEY_X    = 40;      // keyholes at W/2 +/- KEY_X
+KEY_Y    = PCB ? H - 15 : H / 2 + 12;   // keyhole centre (model y). PCB version: high up, clear of the Olimex
+
+// ---- Olimex ESP32-POE inside the PCB-version box (option A, 2026-12-02) ----
+// sizes from Olimex's own KiCad files (github.com/OLIMEX/ESP32-POE, Rev J and newer): board 80 x 28 x 1.6,
+// three 2.2 mm (M2) holes, RJ45 (Wurth 7499211002A, ~13.6 high) on one short end, 5.7 mm past the board edge.
+// The Olimex lies with its parts towards the panel PCB, RJ45 pointing left (seen from the front),
+// so the PoE patch cable comes through the wall hole and plugs in sideways.
+OLX_LEN = 80; OLX_W = 28; OLX_T = 1.6;
+OLX_END = 80.7;     // panel x of the board's RJ45 end (board runs from here to x 160.7)
+OLX_TOP = 29.8;     // panel y (from top) of the board's long edge
+OLX_HOLES = [[2.56, 27.325], [25.42, 27.325], [7.386, 77.363]];   // Olimex (x across, y along from the far end)
+OLX_POST_H = 2;     // board bottom this far above the floor; floor windows take the RJ45/cap pins and the microSD
+OLX_POST_D = 5.5;
+OLX_SCREW_D = 1.7;  // M2 self-tapping screw, 6 mm
+OLX_CABLE = [44, 48];   // cable hole centre (panel x, y from top): left of the RJ45, room for the plug
 
 function fy(y) = H - y;   // convert "from top" to model y
 
@@ -155,6 +170,31 @@ module pcb_ledges() {
     for (x = LEDGES_TOP) ledge(x, H - WALL + 0.01, -1);    // top of the panel
 }
 
+// Olimex hole (x across, y along from the far end) -> model [x, y]
+function olx_pt(h) = [OLX_END + OLX_LEN - h[1], fy(OLX_TOP + h[0]), 0];
+module olimex_posts() for (h = OLX_HOLES) translate(olx_pt(h)) cylinder(d = OLX_POST_D, h = FLOOR + OLX_POST_H);
+// windows in the floor under the Olimex: RJ45 pins + overhang, electrolytic cap leads, microSD on the underside
+module olimex_windows() {
+    translate([OLX_END - 5, fy(OLX_TOP + 26.5), -1]) cube([27, 16.5, FLOOR + 2]);      // RJ45 (x 75.7-102.7)
+    translate([OLX_END + 25, fy(OLX_TOP + 24), -1]) cube([18, 20, FLOOR + 2]);        // electrolytic caps leads
+    translate([OLX_END + 57, fy(OLX_TOP + 22), -1]) cube([17, 16, FLOOR + 2]);        // microSD
+}
+// simple Olimex stand-in for the fit renders
+module olimex_dummy() {
+    z = FLOOR + OLX_POST_H;
+    translate([OLX_END, fy(OLX_TOP + OLX_W), z]) {
+        color("#2b5fb0") difference() {
+            cube([OLX_LEN, OLX_W, OLX_T]);
+            for (h = OLX_HOLES) translate([OLX_LEN - h[1], OLX_W - h[0], -1]) cylinder(d = 2.2, h = 4);
+        }
+        color("#c8c8c8") translate([-5.7, OLX_W - 26.18, OLX_T]) cube([22, 16, 13.6]);          // RJ45
+        color("#222") translate([80 - 34.18 - 4.45, OLX_W - 24.15, OLX_T]) cube([8.9, 20.3, 9.1]);  // UEXT
+        color("#333") for (x = [6.5, 21.5]) translate([80 - 41, OLX_W - x, OLX_T]) cylinder(d = 6.3, h = 11);  // caps
+        color("#555") translate([60, 4, OLX_T]) cube([18, 20, 3.2]);                          // ESP32 module
+        color("#ffb000") translate([-30, OLX_W - 18.18 - 6, OLX_T + 1]) cube([24.3, 12, 13]);  // patch plug (illustration)
+    }
+}
+
 module backbox() {
     difference() {
         union() {
@@ -165,14 +205,17 @@ module backbox() {
             // screw bosses for the faceplate
             for (p = [[CS, CS], [W - CS, CS], [CS, H - CS], [W - CS, H - CS]])
                 translate([p[0], p[1], 0]) cylinder(d = BOSS_D, h = D);
-            if (PCB) pcb_ledges();
+            if (PCB) { pcb_ledges(); olimex_posts(); }
         }
+        if (PCB) for (h = OLX_HOLES) translate(olx_pt(h)) translate([0, 0, 1]) cylinder(d = OLX_SCREW_D, h = FLOOR + OLX_POST_H);
         for (p = [[CS, CS], [W - CS, CS], [CS, H - CS], [W - CS, H - CS]])
             translate([p[0], p[1], D - INSERT_L]) cylinder(d = INSERT_D, h = INSERT_L + 1);
         // wall-mount keyholes (screw heads slide up into the slot)
-        for (s = [-1, 1]) translate([W / 2 + s * KEY_X, H / 2 + 12, 0]) keyhole();
+        for (s = [-1, 1]) translate([W / 2 + s * KEY_X, KEY_Y, 0]) keyhole();
         // Ethernet cable entry from the wall
-        translate([W / 2, H / 2 - 10, -1]) cylinder(d = CABLE_D, h = FLOOR + 2);
+        if (PCB) translate([OLX_CABLE[0], fy(OLX_CABLE[1]), -1]) cylinder(d = CABLE_D, h = FLOOR + 2);
+        else translate([W / 2, H / 2 - 10, -1]) cylinder(d = CABLE_D, h = FLOOR + 2);
+        if (PCB) olimex_windows();
         // optional bottom cable notch for surface-run cable
         translate([W / 2 - 6, -1, FLOOR + 2]) cube([12, WALL + 2, 9]);
     }
@@ -181,7 +224,17 @@ module backbox() {
 // cut away everything in front of the button centre line (for the "pcbfit" section view)
 module cut() difference() { children(); translate([-1, -1, -1]) cube([W + 2, fy(BY) + 1, D + 20]); }
 
-if (part == "faceplate") faceplate();
+if (part == "olimexfit") {   // back box with the Olimex in place, no faceplate
+    color("#3a3d42") backbox(); olimex_dummy();
+}
+else if (part == "olimexsection") {   // section through the RJ45, panel PCB and faceplate in place
+    difference() { union() {
+        color("#3a3d42") backbox(); olimex_dummy();
+        color("#1f7a3a") translate([4, 4, D - PCB_GAP - PCB_T]) cube([W - 8, H - 8, PCB_T]);
+        color("#1c1d20") translate([0, 0, D]) faceplate();
+    } translate([-1, fy(OLX_TOP + 10), -5]) cube([W + 2, H, 60]); }
+}
+else if (part == "faceplate") faceplate();
 else if (part == "labels") labels();
 else if (part == "backbox") backbox();
 else if (part == "buttoncap") buttoncap();
