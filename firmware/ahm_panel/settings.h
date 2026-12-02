@@ -47,7 +47,7 @@ struct ButtonCfg {
   uint8_t player;     // B_SAMPLE: 0 = mono 1, 1 = mono 2, 2 = stereo playback
 };
 
-const uint16_t SETTINGS_VERSION = 2;
+const uint16_t SETTINGS_VERSION = 3;
 
 struct Settings {
   uint16_t version;
@@ -72,11 +72,11 @@ void setDefaults() {
   cfg.version = SETTINGS_VERSION;
   strlcpy(cfg.room, "cafe", sizeof(cfg.room));
   strlcpy(cfg.password, "ahmpanel", sizeof(cfg.password));
-  strlcpy(cfg.ahmIp, "192.168.1.100", sizeof(cfg.ahmIp));
+  strlcpy(cfg.ahmIp, "192.168.100.91", sizeof(cfg.ahmIp));
   cfg.ahmPort = 51325;
-  cfg.dhcp = true;
-  strlcpy(cfg.ip, "192.168.1.60", sizeof(cfg.ip));
-  strlcpy(cfg.gateway, "192.168.1.1", sizeof(cfg.gateway));
+  cfg.dhcp = false;
+  strlcpy(cfg.ip, "192.168.100.96", sizeof(cfg.ip));
+  strlcpy(cfg.gateway, "192.168.100.1", sizeof(cfg.gateway));
   strlcpy(cfg.subnet, "255.255.255.0", sizeof(cfg.subnet));
   cfg.knob[0] = {"INPUT", K_SCENE_INPUT, 1};
   cfg.knob[1] = {"TRAP", K_CGROUP, 1};

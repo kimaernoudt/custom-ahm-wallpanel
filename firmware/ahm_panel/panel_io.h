@@ -8,7 +8,7 @@
 // 0 = hand-wired panel (ring modules, button LEDs on the MCP23017, ladder on GPIO33)
 // 1 = panel PCB (rings and button LEDs in one WS2812 chain, ladder on GPIO36 via UEXT pin 4)
 #ifndef PANEL_PCB
-#define PANEL_PCB 0
+#define PANEL_PCB 1
 #endif
 
 // Steps per full quadrature cycle: 1 for the common 20-detent/20-pulse EC11 (hand-wired build),
