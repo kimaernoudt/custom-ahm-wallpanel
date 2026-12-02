@@ -22,16 +22,48 @@ A wall controller for the Allen & Heath **AHM-16** audio matrix in the café. It
 - Settings survive power cuts. A watchdog restarts the panel if the firmware ever hangs.
 
 ## Architecture
+```mermaid
+flowchart LR
+    subgraph NET["Café network 192.168.100.x (no DHCP)"]
+        SW["PoE switch"]
+        AHM["AHM-16<br/>192.168.100.91<br/>TCP 51325"]
+        AMP["Amps<br/>(via GPO 1)"]
+        SM["System Manager /<br/>iPad Custom Control"]
+        LAP["Laptop / phone<br/>browser"]
+    end
+
+    subgraph PANEL["Wall panel"]
+        OLX["Olimex ESP32-POE<br/>192.168.100.96<br/>firmware + web page"]
+        PCB["Panel PCB<br/>MCP23017 I/O expander"]
+        ENC["4 encoders<br/>+ 48 LED ring LEDs"]
+        BTN["5 buttons<br/>+ button LEDs"]
+    end
+
+    SW -- "PoE: power + network" --> OLX
+    OLX <-- "levels, mutes, scenes, playback" --> AHM
+    SM <--> AHM
+    AHM --> AMP
+    LAP -- "web control + OTA updates" --> OLX
+    OLX -- "UEXT ribbon: I2C + LED data + 5 V" --> PCB
+    PCB --- ENC
+    PCB --- BTN
 ```
- AHM-16  ◄── TCP 51325 (A&H control protocol) ──►  Olimex ESP32-POE  ── UEXT ribbon ──►  panel PCB
- 192.168.100.91                                    192.168.100.96                         4 encoders + LED rings
-                                                   firmware + web page                    5 buttons + LEDs
-            PoE switch ── power + network ──────►                                         MCP23017 I/O expander
-```
+
+**How a knob turn travels:** encoder → MCP23017 → Olimex → level command over TCP → AHM. The AHM reports the new level back (also when it's changed from System Manager or an iPad), and the Olimex updates the LED ring.
+
 - **Olimex ESP32-POE**: the brain. It runs the firmware, the web page and the TCP link to the AHM.
-- **Panel PCB** ([`pcb/`](pcb/)): encoders, buttons, 52 WS2812 LEDs and an MCP23017, connected to the Olimex with one UEXT cable. The LEDs get 5 V from the Olimex.
+- **Panel PCB** ([`pcb/`](pcb/)): encoders, buttons, 53 WS2812 LEDs (48 in the rings, 5 under the buttons) and an MCP23017, connected to the Olimex with one UEXT cable. The LEDs get 5 V from the Olimex.
 - **Firmware** ([`firmware/ahm_panel/`](firmware/ahm_panel/)): sends level, mute, scene and playback commands, and listens to the AHM so the rings follow changes made elsewhere.
 - **Enclosure** ([`3d/`](3d/)): 3D-printed faceplate, button caps, knobs and a surface-mount back box.
+
+### Panel PCB
+Top (red) and bottom (blue) copper of the v2 board, 162 × 82 mm, made and assembled by JLCPCB:
+
+![Panel PCB v2](pcb/preview.png)
+
+The Olimex sits on posts inside back box A, connected to the panel PCB with the UEXT ribbon:
+
+![Back box with Olimex](3d/backbox-A-olimex-3d.png)
 
 ## How to use it
 **Day to day:** turn a knob, press a scene button. That's it.
