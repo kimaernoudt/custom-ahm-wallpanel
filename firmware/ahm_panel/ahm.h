@@ -53,12 +53,12 @@ class AhmLink {
       feed(client.read());
       lastRx = millis();
     }
-    // Keep-alive: ask for a level every 5 s, give up after 15 s of silence
+    // Keep-alive: ask for a level every 5 s. The café AHM doesn't always answer these,
+    // so silence is not a reason to drop; a dead link shows up as a failed write instead.
     if (millis() - lastPing > 5000) {
       lastPing = millis();
       getLevel(pingN, pingCh);
     }
-    if (millis() - lastRx > 15000) drop("no answer for 15 s");
   }
 
   void setPing(uint8_t n, uint8_t ch) { pingN = n; pingCh = ch; }
@@ -66,6 +66,13 @@ class AhmLink {
   void setLevel(uint8_t n, uint8_t ch, uint8_t lv) {
     uint8_t b[] = {(uint8_t)(0xB0 | n), 0x63, ch, (uint8_t)(0xB0 | n), 0x62, 0x17,
                    (uint8_t)(0xB0 | n), 0x06, (uint8_t)(lv & 0x7F)};
+    send(b, sizeof(b));
+  }
+
+  // Relative level change (one step up or down), for when the current level isn't known yet
+  void stepLevel(uint8_t n, uint8_t ch, bool up) {
+    uint8_t b[] = {(uint8_t)(0xB0 | n), 0x63, ch, (uint8_t)(0xB0 | n), 0x62, 0x20,
+                   (uint8_t)(0xB0 | n), 0x06, (uint8_t)(up ? 0x7F : 0x3F)};
     send(b, sizeof(b));
   }
 

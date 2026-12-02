@@ -279,7 +279,9 @@ void loop() {
     if (kn.n < 0 || !ahm.connected()) continue;
     if (d) {
       if (kn.level < 0) {
-        ahm.getLevel(kn.n, kn.ch);   // don't guess: wait for the real level
+        // level not known yet (the AHM may not answer the request): use relative steps
+        for (int i = 0; i < abs(d) * cfg.step; i++) ahm.stepLevel(kn.n, kn.ch, d > 0);
+        ahm.getLevel(kn.n, kn.ch);
       } else {
         uint32_t dt = millis() - kn.lastTurn;
         int accel = dt < 40 ? 3 : dt < 90 ? 2 : 1;   // turning fast moves further
