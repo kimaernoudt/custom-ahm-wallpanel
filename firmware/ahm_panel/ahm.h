@@ -92,7 +92,12 @@ class AhmLink {
     send(b, sizeof(b));
   }
 
-  void getLevel(uint8_t n, uint8_t ch) { getReq(n, 0x0B, ch); }
+  // Level request: AHM firmware expects parameter 0x17 before the channel; the short form is sent too
+  void getLevel(uint8_t n, uint8_t ch) {
+    uint8_t b[] = {0xF0, 0x00, 0x00, 0x1A, 0x50, 0x12, 0x01, 0x00, n, 0x01, 0x0B, 0x17, ch, 0xF7};
+    send(b, sizeof(b));
+    getReq(n, 0x0B, ch);
+  }
   void getMute(uint8_t n, uint8_t ch) { getReq(n, 0x09, ch); }
 
  private:
@@ -169,6 +174,7 @@ class AhmLink {
   void handleSysex() {
     if (nSysex < 12 || sysex[3] != 0x50 || sysex[4] != 0x12) return;
     uint8_t n = sysex[7], cmd = sysex[9], ch = sysex[10], val = sysex[11];
+    if (cmd == 0x0B && ch == 0x17 && nSysex >= 13) { ch = sysex[11]; val = sysex[12]; }   // long form
     if (cmd == 0x0B && onLevel) onLevel(n, ch, val);
     else if (cmd == 0x09 && onMute) onMute(n, ch, val >= 0x40);
   }
