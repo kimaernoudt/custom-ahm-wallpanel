@@ -1,45 +1,72 @@
 # Custom AHM Wallpanel
 
-A DIY wall controller for an Allen & Heath **AHM-16** (cafe install).
-
 ![Faceplate preview](design/faceplate-preview.png)
 
-## What it does
-- **4 knobs with LED rings**, left to right:
-  - INPUT: input level of the active scene (IPAD → input 1, DJ → input 3, EXTRA → input 5)
-  - TRAP: control group 1
-  - SAS: control group 2
-  - TOOG: zone 3
-- Turn a knob to change the level. Pressing a knob does nothing; a ring turns red if that channel is muted from elsewhere.
-- **5 lit buttons**: ON/OFF (amps, through an AHM GPO), IPAD, DJ and EXTRA recall scenes 2–4, BEL plays a sample.
-- The panel talks to the AHM over its TCP control protocol (port 51325) and runs on a single PoE network cable.
+## What it is
+A wall controller for the Allen & Heath **AHM-16** audio matrix in the café. It gives the café hands-on control without an iPad:
+4 knobs with LED rings and 5 lit buttons. One PoE network cable gives it both power and network.
 
-## Hardware
-- Olimex ESP32-POE, an MCP23017 I/O expander, 4 × EC11 encoders, 4 × WS2812 12-LED rings and 5 × LED buttons
-- See [PARTS-LIST.md](PARTS-LIST.md) (about €47 with an Olimex you already own) and [wiring/WIRING.md](wiring/WIRING.md)
+## What it can do
+| Control | Does |
+|---|---|
+| INPUT knob | level of the active scene's source (IPAD input 1, DJ input 3, EXTRA input 5) |
+| TRAP / SAS knobs | control groups 1 / 2 |
+| TOOG knob | zone 3 |
+| IPAD / DJ / EXTRA | recall scenes 2 / 3 / 4 |
+| ON/OFF | amps on/off: mutes a spare input, and AHM GPO 1 follows that mute |
+| BEL | plays track 1 on the stereo player |
 
-![Wiring](wiring/wiring.png)
+- **LED rings** show the live level, also when it's changed from System Manager or an iPad. Red = muted. Blinking or a circling amber dot = waiting for the AHM.
+- **Web control:** a built-in web page where you set everything without reprogramming: AHM IP, panel IP (fixed or DHCP), what each knob and button controls, labels, step size, ring brightness, password. It also has a live status page.
+- **Network updates:** new firmware goes over the network, no cable to the Olimex needed.
+- Settings survive power cuts. A watchdog restarts the panel if the firmware ever hangs.
 
-Or skip the hand wiring: [`pcb/`](pcb/) has a ready-to-order panel PCB (KiCad 7, gerbers + JLCPCB assembly files) that carries the encoders, buttons, all LEDs and the MCP23017, and connects to the Olimex with one UEXT cable.
+## Architecture
+```
+ AHM-16  ◄── TCP 51325 (A&H control protocol) ──►  Olimex ESP32-POE  ── UEXT ribbon ──►  panel PCB
+ 192.168.100.91                                    192.168.100.96                         4 encoders + LED rings
+                                                   firmware + web page                    5 buttons + LEDs
+            PoE switch ── power + network ──────►                                         MCP23017 I/O expander
+```
+- **Olimex ESP32-POE**: the brain. It runs the firmware, the web page and the TCP link to the AHM.
+- **Panel PCB** ([`pcb/`](pcb/)): encoders, buttons, 52 WS2812 LEDs and an MCP23017, connected to the Olimex with one UEXT cable. The LEDs get 5 V from the Olimex.
+- **Firmware** ([`firmware/ahm_panel/`](firmware/ahm_panel/)): sends level, mute, scene and playback commands, and listens to the AHM so the rings follow changes made elsewhere.
+- **Enclosure** ([`3d/`](3d/)): 3D-printed faceplate, button caps, knobs and a surface-mount back box.
 
-## Enclosure
-3D-printable, 170 × 90 mm faceplate on a 35 mm deep surface-mount back box with keyholes for wall screws. See [`3d/`](3d/):
-- `faceplate.stl`: print it face-down
-- `backbox.stl`
-- `labels.stl` (optional): white inlay for multi-material printers
-- `faceplate-pcb.stl` + `backbox-pcb.stl` + `buttoncap.stl`: the faceplate, the back box with ledges that hold the PCB, and translucent button caps for the panel PCB
-- `ahm-panel.scad`: parametric source. Export a part with `openscad -D 'part="faceplate"' -o faceplate.stl ahm-panel.scad`
+## How to use it
+**Day to day:** turn a knob, press a scene button. That's it.
 
-The 2D laser-cut file is in `design/faceplate-cut.svg` (1:1 mm, red = cut, blue = engrave).
+**Web control:** go to **http://192.168.100.96/** and log in with **admin** / **ahmpanel**. Change settings and press *Save and restart*. Status (connection, levels, firmware version) is at **/status**.
 
-## Firmware
-- `firmware/ahm_test/`: first connection test with 1 encoder (GPIO32/33) and 1 button (GPIO4). Set your AHM's IP address at the top, then build with the board "OLIMEX ESP32-PoE".
-- `firmware/promicro_encoder_test/`: one encoder on a Pro Micro over USB, via `tools/serial_bridge.py`.
-- `firmware/ahm_panel/`: **the full panel firmware**, set up per room from a web page. See its [README](firmware/ahm_panel/README.md).
+**Café network:** there's no DHCP, so the panel has a fixed IP, 192.168.100.96. The AHM is at 192.168.100.91.
 
-## Test without hardware
-[`tools/`](tools/) has a virtual panel for your computer and a fake AHM that prints every command it receives,
-so you can check the protocol against System Manager, the real AHM, or nothing at all. See [tools/README.md](tools/README.md).
+**One-time AHM setting for ON/OFF:** in System Manager, set GPO 1 to follow the mute of the input in ON/OFF's "Input / track" field on the web page (default 16).
 
-## Docs
-- [docs/ahm-protocol-and-config.md](docs/ahm-protocol-and-config.md): AHM TCP commands and a summary of the cafe show file
+**Factory reset:** hold **BUT1** on the Olimex while powering up.
+
+**Update the firmware over the network** (PoE stays in). Both files are in [`firmware/bin/`](firmware/bin/):
+```
+python3 espota.py -i 192.168.100.96 -a ahmpanel -f update-ota-v3.app.bin
+```
+
+**Flash over USB** (first time only, or if the panel can't be reached):
+1. **Unplug PoE first.** The plain ESP32-POE isn't isolated, so never have PoE and USB in at the same time.
+2. `python3 -m pip install --user esptool`
+3. `python3 -m esptool --chip esp32 --port /dev/cu.usbserial-XXX write-flash 0x0 first-flash-usb.merged.bin`
+4. Plug PoE back in, then do the network update above.
+
+**Build it yourself:** Arduino IDE, board "OLIMEX ESP32-PoE", library Adafruit NeoPixel. See [firmware/ahm_panel/README.md](firmware/ahm_panel/README.md).
+
+**Test without the panel:** `python3 tools/virtual_panel.py 192.168.100.91` opens a simulator with the same knobs and buttons. It needs Python with Tk: on a Mac, use Homebrew Python and `brew install python-tk`.
+
+## Repo map
+| Folder | Contents |
+|---|---|
+| [`firmware/`](firmware/) | panel firmware, test sketches, ready-made `.bin` files |
+| [`pcb/`](pcb/) | panel PCB (KiCad, gerbers, JLCPCB assembly files) |
+| [`3d/`](3d/) | faceplate, back box, button caps (STL + OpenSCAD, Bambu P1S plate) |
+| [`design/`](design/) | faceplate drawings, knob, button and back box designs |
+| [`tools/`](tools/) | simulator and fake AHM for testing without hardware |
+| [`wiring/`](wiring/) | the earlier hand-wired version |
+| [`docs/`](docs/) | AHM protocol notes and **[LEARNINGS.md](docs/LEARNINGS.md)** (pitfalls we hit) |
+| [PARTS-LIST.md](PARTS-LIST.md) | what to buy |

@@ -12,8 +12,8 @@ stored in the panel and survives power cuts:
 
 | Setting | Cafe default |
 |---|---|
-| AHM IP address and port | 192.168.1.100 : 51325 |
-| Panel network | DHCP, or a fixed IP |
+| AHM IP address and port | 192.168.100.91 : 51325 |
+| Panel network | fixed IP 192.168.100.96, gateway 192.168.100.1 (the café has no DHCP); DHCP can be switched on |
 | Knob 1–4: label, what it controls (input, zone, control group, input of the active scene, off), number | INPUT = input of active scene, TRAP = CG 1, SAS = CG 2, TOOG = zone 3 |
 | Button 1–5: label and what it does: scene (scene number + its input), amps on/off (input number), play sample (track + player), off | ON/OFF = amps via input 16, IPAD scene 2 (input 1), DJ scene 3 (input 3), EXTRA scene 4 (input 5), BEL = track 1 on the stereo player |
 | Level steps per click, ring brightness, ring start LED and direction | 2, 60, LED 0, clockwise |
