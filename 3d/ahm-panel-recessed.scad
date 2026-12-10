@@ -40,8 +40,9 @@ module rbox() {
             for (p = [[0, 0], [W - PAD, 0], [0, H - PAD], [W - PAD, H - PAD]])
                 translate([SIDE + p[0], SIDE + p[1], FP_Z - RIDGE_T]) cube([PAD, PAD, RIDGE_T]);
             // PCB ledges on the top and bottom walls (same x as the 28.5 mm box, clear of J1 and J2)
-            for (x = LEDGES_BOT) rledge(x, SIDE, 1);
-            for (x = LEDGES_TOP) rledge(x, SIDE + H, -1);
+            // start inside the wall (the opening is CLR wider than the faceplate) so the ledges join it
+            for (x = LEDGES_BOT) rledge(x, SIDE - CLR - 0.5, 1);
+            for (x = LEDGES_TOP) rledge(x, SIDE + H + CLR + 0.5, -1);
         }
         // M3 inserts for the faceplate screws
         for (p = [[CS, CS], [W - CS, CS], [CS, H - CS], [W - CS, H - CS]])
@@ -58,7 +59,7 @@ module rbox() {
     }
 }
 module rledge(x, wy, dir) {
-    w = 4 + LEDGE2;   // from the inner wall to LEDGE2 past the PCB edge (PCB inset 4)
+    w = 4 + CLR + 0.5 + LEDGE2;   // from inside the wall to LEDGE2 past the PCB edge (PCB inset 4)
     top = PCB_Z - LEDGE_PLAY;
     translate([SIDE + x - LEDGE_L / 2, wy, 0]) mirror([0, dir < 0 ? 1 : 0, 0])
         rotate([90, 0, 90]) linear_extrude(LEDGE_L)
