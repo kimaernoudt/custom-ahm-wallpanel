@@ -255,7 +255,7 @@ else if (part == "pcbfit") {   // section through the button row: faceplate, PCB
         color("#f2f2f2") cut() translate([BX[i], fy(BY), D - PCB_GAP + SW_H]) buttoncap();
     }
 }
-else {
+else if (part == "assembly") {
     color("#3a3d42") backbox();
     color("#1c1d20") translate([0, 0, D]) faceplate();
     color("#e6e6e6") translate([0, 0, D]) labels();
