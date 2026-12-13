@@ -22,7 +22,9 @@ TOPW = 0.8;                    // top wall above the shaft (0.2 air + 0.8)
 HT   = TIP + 0.2 + TOPW;       // knob height from its base (15.6) = 16 mm in front of the faceplate
 EDGE = 1.5;                    // straight bottom edge of the skirt (Kim: thicker)
 SK   = EDGE + 4;               // skirt height (edge + flare); the flare ends on the cap diameter
-NT   = 60;                     // ticks, every 5th long
+NT   = 36;                     // ticks, every 3rd long (Kim option B 2026-12-13: fewer, bolder, prints cleaner)
+TW   = 0.8;                    // tick width: 2 nozzle lines (0.4 printed as dots)
+LE   = 3;                      // every LE-th tick is long
 T0 = 0;    TSHORT = 1.0; TLONG = 1.8;   // ticks start right at the outer edge of the flare
 INL  = 0.6;                    // white inlay depth
 DISC = 10.6;                   // white top disc
@@ -50,7 +52,7 @@ module body() union() { skirt(); translate([0, 0, SK - 0.01]) cap(); }
 module ticks() intersection() {
     difference() { skirt(); skirt(INL); }
     for (i = [0:NT - 1]) rotate(i * 360 / NT)
-        translate([0, -0.2, EDGE + T0]) cube([20, 0.4, i % 5 == 0 ? TLONG : TSHORT]);
+        translate([0, -TW / 2, EDGE + T0]) cube([20, TW, i % LE == 0 ? TLONG : TSHORT]);
 }
 module topdisc() translate([0, 0, HT - INL]) cylinder(d = DISC, h = INL + 0.01);
 module bore() {
@@ -63,9 +65,9 @@ module bore() {
 }
 
 module tickview() for (i = [0:NT - 1]) rotate(i * 360 / NT) hull() {   // preview-only stand-in for ticks()
-    z2 = EDGE + T0 + (i % 5 == 0 ? TLONG : TSHORT);
-    translate([rz(EDGE + T0) + 0.03, 0, EDGE + T0]) cube([0.1, 0.4, 0.01], center = true);
-    translate([rz(z2) + 0.03, 0, z2]) cube([0.1, 0.4, 0.01], center = true);
+    z2 = EDGE + T0 + (i % LE == 0 ? TLONG : TSHORT);
+    translate([rz(EDGE + T0) + 0.03, 0, EDGE + T0]) cube([0.1, TW, 0.01], center = true);
+    translate([rz(z2) + 0.03, 0, z2]) cube([0.1, TW, 0.01], center = true);
 }
 
 if (part == "black") difference() { body(); bore(); ticks(); topdisc(); }
