@@ -6,11 +6,11 @@ part = "black";
 $fn = 120;
 
 // ---- encoder (ALPS EC11E1834403, on the panel PCB) ----
-SHAFT   = 20;     // shaft length from the square encoder body (measured by Kim)
+SHAFT   = 18;     // shaft length from the square encoder body: tip 15 mm in front of the faceplate (Kim ruler photo 2026-12-13)
 BUSH    = 5;      // bushing height from the square body (GUESS: measure!)
-BUSH_D  = 7.6;    // pocket for the smooth bushing (7 mm + clearance)
-SHAFT_D = 6.4;    // 6 mm D shaft + print clearance (6.15 was too tight, Kim 2026-12-03)
-FLAT    = 4.8;    // across the flat (4.5 + clearance; 4.6 was too tight)
+BUSH_D  = 7.8;    // pocket for the bushing collar (7.6 too tight to seat fully, 2026-12-13)
+SHAFT_D = 6.25;   // 6 mm D shaft + print clearance (6.15 too tight, 6.4 too loose: Kim 2026-12-13)
+FLAT    = 4.7;    // across the flat (4.6 too tight, 4.8 too loose)
 FACE_T  = 3;      // faceplate: its back touches the encoder body
 AIR     = 0.4;    // skirt above the faceplate front
 
@@ -19,7 +19,7 @@ CAP_D1 = 15.6; CAP_D2 = 13.2;   // tapered cap
 TIP  = SHAFT - FACE_T - AIR;   // shaft tip above the knob base (16.6)
 STOP = BUSH - FACE_T - AIR;    // bushing top above the knob base (1.6): the knob rests here
 TOPW = 0.8;                    // top wall above the shaft (0.2 air + 0.8)
-HT   = TIP + 0.2 + TOPW;       // knob height from its base (17.6) = 18 mm in front of the faceplate
+HT   = TIP + 0.2 + TOPW;       // knob height from its base (15.6) = 16 mm in front of the faceplate
 EDGE = 1.5;                    // straight bottom edge of the skirt (Kim: thicker)
 SK   = EDGE + 4;               // skirt height (edge + flare); the flare ends on the cap diameter
 NT   = 60;                     // ticks, every 5th long
