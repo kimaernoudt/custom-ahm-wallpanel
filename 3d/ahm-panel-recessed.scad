@@ -21,12 +21,11 @@ INS_D = 4.0; INS_L = 5;                    // M3 heat-set insert
 LEDGE2 = 2.8;                              // how far the PCB ledges reach under the PCB edge
 KEYS = [55, 135];                          // keyholes in the top wall (panel x)
 // 2026-12-14 Kim: printed box stays as it is, only add wall-screw lips on the left and right walls
-LIP_T = 5; LIP_REACH = 12;                 // solid lip on the wall face, 5 mm thick, 12 mm in from the side wall
+LIP_T = 5; LIP_REACH = 15.8;               // solid lip on the wall face, 5 mm thick, wide enough that the screw sits in its middle
 LIP_Y = [20, 70];                          // lip from/to (panel y from the bottom), between the corner pads
 LIP_SCREWS = [27, 63];                     // two screws per side (panel y from the bottom)
-LIP_SX = 4.1;                              // screw centre 13.8 mm from the outer edge (Kim: more to the outside); Ø8 head passes the recess wall with 0.1 mm, small notch in the ridge
+LIP_SX = 7.9;                              // screw centred across the lip (Kim); head and 6.4 mm driver pass the 3.5 mm ridge
 WALL_SCREW = 4.5;                          // 4 mm pan-head wood screw
-HEAD_D = 8.2;                              // clearance for the Ø8 pan head (no washer); ends at the opening wall, no cut into it
 
 echo(DEPTH = DEPTH, OUTSIDE = [OW, OH]);
 
@@ -56,11 +55,7 @@ module rbox() {
         for (p = [[CS, CS], [W - CS, CS], [CS, H - CS], [W - CS, H - CS]])
             translate([SIDE + p[0], SIDE + p[1], FP_Z - INS_L]) cylinder(d = INS_D, h = INS_L + 1);
         // wall screw holes in the lips
-        for (sx = [0, 1]) for (y = LIP_SCREWS) translate([lipsx(sx), SIDE + y, -1]) {
-            cylinder(d = WALL_SCREW, h = LIP_T + 2);
-            // flat seat for the Ø8 pan head through the fillet + notch in the ridge so head and driver pass from the front
-            translate([0, 0, LIP_T + 1]) cylinder(d = HEAD_D, h = FP_Z - LIP_T);
-        }
+        for (sx = [0, 1]) for (y = LIP_SCREWS) translate([lipsx(sx), SIDE + y, -1]) cylinder(d = WALL_SCREW, h = LIP_T + 2);
         // keyholes in the back face of the top wall: head pocket 9 mm deep, slot upwards
         for (x = KEYS) translate([SIDE + x, OH - SIDE / 2 - 1.5, 0]) {
             translate([0, 0, -1]) cylinder(d = KEY_SLOT, h = 3.5);
