@@ -24,7 +24,7 @@ KEYS = [55, 135];                          // keyholes in the top wall (panel x)
 LIP_T = 5; LIP_REACH = 15.8;               // solid lip on the wall face, 5 mm thick, wide enough that the screw sits in its middle
 LIP_Y = [20, 70];                          // lip from/to (panel y from the bottom), between the corner pads
 LIP_SCREWS = [27, 63];                     // two screws per side (panel y from the bottom)
-LIP_SX = 7.9;                              // screw centred across the lip (Kim); head and 6.4 mm driver pass the 3.5 mm ridge
+LIP_SX = 10.5;                             // hole at 2/3 of the lip width, measured from the wall (Kim)
 WALL_SCREW = 4.5;                          // 4 mm pan-head wood screw
 
 echo(DEPTH = DEPTH, OUTSIDE = [OW, OH]);
